@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>DFlash Knowledge Graph</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body { font-family: -apple-system, sans-serif; margin: 0; background: #1a1a2e; color: #eee; }
+        .container { display: flex; height: 100vh; }
+        .graph { flex: 1; overflow: hidden; }
+        .sidebar { width: 300px; background: #16213e; padding: 20px; overflow-y: auto; }
+        h1 { margin: 0 0 10px; color: #0f3460; }
+        h2 { color: #e94560; margin-top: 20px; }
+        .node { cursor: pointer; }
+        .node circle { stroke: #fff; stroke-width: 2px; }
+        .node text { font-size: 12px; fill: #eee; }
+        .link { stroke-opacity: 0.6; }
+        .link-label { font-size: 10px; fill: #888; }
+        .legend { margin-top: 20px; }
+        .legend-item { display: flex; align-items: center; margin: 5px 0; }
+        .legend-color { width: 20px; height: 20px; border-radius: 50%; margin-right: 10px; }
+        .stat { background: #0f3460; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .stat-value { font-size: 24px; color: #e94560; }
+        .node-info { background: #0f3460; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .node-info h3 { color: #e94560; margin: 0 0 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="graph" id="graph"></div>
+        <div class="sidebar">
+            <h1>DFlash Knowledge Graph</h1>
+            <div class="stat">
+                <div class="stat-value">30</div>
+                <div>Nodes</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">25</div>
+                <div>Edges</div>
+            </div>
+            <h2>Legend</h2>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color" style="background:#e94560"></div>System</div>
+                <div class="legend-item"><div class="legend-color" style="background:#0f3460"></div>Technique</div>
+                <div class="legend-item"><div class="legend-color" style="background:#16213e"></div>Component</div>
+                <div class="legend-item"><div class="legend-color" style="background:#533483"></div>Model</div>
+                <div class="legend-item"><div class="legend-color" style="background:#1a1a2e"></div>Tool</div>
+                <div class="legend-item"><div class="legend-color" style="background:#e94560"></div>Framework</div>
+            </div>
+            <h2>Node Types</h2>
+            <div id="node-types"></div>
+            <h2>Selected Node</h2>
+            <div id="selected-node"></div>
+        </div>
+    </div>
+    <script>
+        const data = {"nodes": [{"id": "dflash", "label": "DFlash", "type": "system", "description": "Block Diffusion for Flash Speculative Decoding"}, {"id": "speculative_decoding", "label": "Speculative Decoding", "type": "technique", "description": "Draft-verify paradigm for LLM acceleration"}, {"id": "block_diffusion", "label": "Block Diffusion", "type": "technique", "description": "Generates multiple tokens in parallel"}, {"id": "draft_model", "label": "Draft Model", "type": "component", "description": "Small model (~1B params) that proposes tokens"}, {"id": "target_model", "label": "Target Model", "type": "component", "description": "Large model that verifies proposed tokens"}, {"id": "verification", "label": "Verification", "type": "process", "description": "Single forward pass to verify draft tokens"}, {"id": "acceptance", "label": "Acceptance Rate", "type": "metric", "description": "Percentage of accepted draft tokens (88-89%)"}, {"id": "speedup", "label": "Speedup", "type": "metric", "description": "3-4x faster than autoregressive baseline"}, {"id": "lossless", "label": "Lossless Output", "type": "property", "description": "Output identical to greedy decoding"}, {"id": "mlx", "label": "MLX", "type": "framework", "description": "Apple's array framework for silicon"}, {"id": "mlx_port", "label": "MLX Port", "type": "implementation", "description": "dflash-mlx for Apple Silicon"}, {"id": "tape_replay", "label": "Tape-Replay Rollback", "type": "technique", "description": "Custom Metal kernel for state rollback"}, {"id": "jit_sdpa", "label": "JIT SDPA 2-Pass", "type": "technique", "description": "Custom Metal attention kernel"}, {"id": "numerical_coherence", "label": "Numerical Coherence", "type": "technique", "description": "bf16-sensitive path stabilization"}, {"id": "qwen3_5_4b", "label": "Qwen3.5-4B", "type": "model", "baseline": "53 tok/s", "dflash": "197 tok/s", "speedup": "3.69x"}, {"id": "qwen3_5_9b", "label": "Qwen3.5-9B", "type": "model", "baseline": "31 tok/s", "dflash": "127 tok/s", "speedup": "4.10x"}, {"id": "qwen3_5_27b", "label": "Qwen3.5-27B-4bit", "type": "model", "baseline": "33 tok/s", "dflash": "65 tok/s", "speedup": "1.98x"}, {"id": "qwen3_5_35b", "label": "Qwen3.5-35B-A3B-4bit", "type": "model", "baseline": "140 tok/s", "dflash": "242 tok/s", "speedup": "1.74x"}, {"id": "llama3_1_8b", "label": "Llama-3.1-8B", "type": "model"}, {"id": "kimi_k2_5", "label": "Kimi-K2.5", "type": "model"}, {"id": "gpt_oss_20b", "label": "GPT-OSS-20B", "type": "model"}, {"id": "dflash_cli", "label": "dflash CLI", "type": "tool", "description": "Generate text with DFlash"}, {"id": "dflash_serve", "label": "dflash-serve", "type": "tool", "description": "OpenAI-compatible server"}, {"id": "dflash_benchmark", "label": "dflash-benchmark", "type": "tool", "description": "Performance testing"}, {"id": "ddtree", "label": "DDTree-MLX", "type": "related_work", "description": "Tree-based speculative decoding, 10-15% faster"}, {"id": "vllm", "label": "vLLM", "type": "related_work", "description": "CUDA serving stack"}, {"id": "sglang", "label": "SGLang", "type": "related_work", "description": "Serving framework"}, {"id": "chen_jian", "label": "Jian Chen", "type": "author"}, {"id": "z_lab", "label": "Z-Lab", "type": "organization", "description": "Official DFlash implementation"}, {"id": "bstnxbt", "label": "bstnxbt", "type": "author", "description": "MLX port author"}], "edges": [{"source": "dflash", "target": "speculative_decoding", "type": "uses"}, {"source": "dflash", "target": "block_diffusion", "type": "core_technique"}, {"source": "speculative_decoding", "target": "draft_model", "type": "requires"}, {"source": "speculative_decoding", "target": "target_model", "type": "requires"}, {"source": "block_diffusion", "target": "draft_model", "type": "runs_on"}, {"source": "draft_model", "target": "verification", "type": "proposes_to"}, {"source": "target_model", "target": "verification", "type": "verifies"}, {"source": "verification", "target": "acceptance", "type": "measures"}, {"source": "dflash", "target": "speedup", "type": "achieves"}, {"source": "dflash", "target": "lossless", "type": "property"}, {"source": "mlx_port", "target": "dflash", "type": "implements"}, {"source": "mlx_port", "target": "mlx", "type": "built_on"}, {"source": "mlx_port", "target": "tape_replay", "type": "uses"}, {"source": "mlx_port", "target": "jit_sdpa", "type": "uses"}, {"source": "mlx_port", "target": "numerical_coherence", "type": "uses"}, {"source": "dflash_cli", "target": "mlx_port", "type": "tool_for"}, {"source": "dflash_serve", "target": "mlx_port", "type": "tool_for"}, {"source": "dflash_benchmark", "target": "mlx_port", "type": "tool_for"}, {"source": "qwen3_5_4b", "target": "dflash", "type": "tested_on"}, {"source": "qwen3_5_9b", "target": "dflash", "type": "tested_on"}, {"source": "qwen3_5_27b", "target": "dflash", "type": "tested_on"}, {"source": "qwen3_5_35b", "target": "dflash", "type": "tested_on"}, {"source": "ddtree", "target": "dflash", "type": "extends"}, {"source": "z_lab", "target": "dflash", "type": "developed"}, {"source": "bstnxbt", "target": "mlx_port", "type": "developed"}]};
+        
+        const typeColors = {
+            'system': '#e94560',
+            'technique': '#0f3460',
+            'component': '#16213e',
+            'model': '#533483',
+            'tool': '#1a1a2e',
+            'framework': '#e94560',
+            'implementation': '#0f3460',
+            'process': '#16213e',
+            'metric': '#533483',
+            'property': '#1a1a2e',
+            'related_work': '#533483',
+            'author': '#e94560',
+            'organization': '#0f3460'
+        };
+        
+        const svg = d3.select('#graph').append('svg')
+            .attr('width', '100%')
+            .attr('height', '100%');
+        
+        const width = 800;
+        const height = 600;
+        
+        const simulation = d3.forceSimulation(data.nodes)
+            .force('link', d3.forceLink(data.edges).id(d => d.id).distance(100))
+            .force('charge', d3.forceManyBody().strength(-300))
+            .force('center', d3.forceCenter(width/2, height/2))
+            .force('collision', d3.forceCollide().radius(30));
+        
+        const link = svg.append('g')
+            .selectAll('line')
+            .data(data.edges)
+            .enter().append('line')
+            .attr('class', 'link')
+            .attr('stroke', '#888')
+            .attr('stroke-width', 2);
+        
+        const node = svg.append('g')
+            .selectAll('g')
+            .data(data.nodes)
+            .enter().append('g')
+            .attr('class', 'node')
+            .call(d3.drag()
+                .on('start', dragstarted)
+                .on('drag', dragged)
+                .on('end', dragended))
+            .on('click', function(d) {
+                showNodeInfo(d);
+            });
+        
+        node.append('circle')
+            .attr('r', 15)
+            .attr('fill', d => typeColors[d.type] || '#888');
+        
+        node.append('text')
+            .attr('dx', 20)
+            .attr('dy', 5)
+            .text(d => d.label);
+        
+        simulation.on('tick', () => {
+            link
+                .attr('x1', d => d.source.x)
+                .attr('y1', d => d.source.y)
+                .attr('x2', d => d.target.x)
+                .attr('y2', d => d.target.y);
+            
+            node.attr('transform', d => `translate(${d.x},${d.y})`);
+        });
+        
+        function dragstarted(event) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            event.subject.fx = event.subject.x;
+            event.subject.fy = event.subject.y;
+        }
+        
+        function dragged(event) {
+            event.subject.fx = event.x;
+            event.subject.fy = event.y;
+        }
+        
+        function dragended(event) {
+            if (!event.active) simulation.alphaTarget(0);
+            event.subject.fx = null;
+            event.subject.fy = null;
+        }
+        
+        function showNodeInfo(d) {
+            const info = document.getElementById('selected-node');
+            info.innerHTML = `<div class="node-info">
+                <h3>${d.label}</h3>
+                <div>Type: ${d.type}</div>
+                ${d.description ? `<div>Description: ${d.description}</div>` : ''}
+                ${d.baseline ? `<div>Baseline: ${d.baseline}</div>` : ''}
+                ${d.dflash ? `<div>DFlash: ${d.dflash}</div>` : ''}
+                ${d.speedup ? `<div>Speedup: ${d.speedup}</div>` : ''}
+            </div>`;
+        }
+    </script>
+</body>
+</html>

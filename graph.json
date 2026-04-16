@@ -1,0 +1,322 @@
+{
+  "nodes": [
+    {
+      "id": "dflash",
+      "label": "DFlash",
+      "type": "system",
+      "description": "Block Diffusion for Flash Speculative Decoding"
+    },
+    {
+      "id": "speculative_decoding",
+      "label": "Speculative Decoding",
+      "type": "technique",
+      "description": "Draft-verify paradigm for LLM acceleration"
+    },
+    {
+      "id": "block_diffusion",
+      "label": "Block Diffusion",
+      "type": "technique",
+      "description": "Generates multiple tokens in parallel"
+    },
+    {
+      "id": "draft_model",
+      "label": "Draft Model",
+      "type": "component",
+      "description": "Small model (~1B params) that proposes tokens"
+    },
+    {
+      "id": "target_model",
+      "label": "Target Model",
+      "type": "component",
+      "description": "Large model that verifies proposed tokens"
+    },
+    {
+      "id": "verification",
+      "label": "Verification",
+      "type": "process",
+      "description": "Single forward pass to verify draft tokens"
+    },
+    {
+      "id": "acceptance",
+      "label": "Acceptance Rate",
+      "type": "metric",
+      "description": "Percentage of accepted draft tokens (88-89%)"
+    },
+    {
+      "id": "speedup",
+      "label": "Speedup",
+      "type": "metric",
+      "description": "3-4x faster than autoregressive baseline"
+    },
+    {
+      "id": "lossless",
+      "label": "Lossless Output",
+      "type": "property",
+      "description": "Output identical to greedy decoding"
+    },
+    {
+      "id": "mlx",
+      "label": "MLX",
+      "type": "framework",
+      "description": "Apple's array framework for silicon"
+    },
+    {
+      "id": "mlx_port",
+      "label": "MLX Port",
+      "type": "implementation",
+      "description": "dflash-mlx for Apple Silicon"
+    },
+    {
+      "id": "tape_replay",
+      "label": "Tape-Replay Rollback",
+      "type": "technique",
+      "description": "Custom Metal kernel for state rollback"
+    },
+    {
+      "id": "jit_sdpa",
+      "label": "JIT SDPA 2-Pass",
+      "type": "technique",
+      "description": "Custom Metal attention kernel"
+    },
+    {
+      "id": "numerical_coherence",
+      "label": "Numerical Coherence",
+      "type": "technique",
+      "description": "bf16-sensitive path stabilization"
+    },
+    {
+      "id": "qwen3_5_4b",
+      "label": "Qwen3.5-4B",
+      "type": "model",
+      "baseline": "53 tok/s",
+      "dflash": "197 tok/s",
+      "speedup": "3.69x"
+    },
+    {
+      "id": "qwen3_5_9b",
+      "label": "Qwen3.5-9B",
+      "type": "model",
+      "baseline": "31 tok/s",
+      "dflash": "127 tok/s",
+      "speedup": "4.10x"
+    },
+    {
+      "id": "qwen3_5_27b",
+      "label": "Qwen3.5-27B-4bit",
+      "type": "model",
+      "baseline": "33 tok/s",
+      "dflash": "65 tok/s",
+      "speedup": "1.98x"
+    },
+    {
+      "id": "qwen3_5_35b",
+      "label": "Qwen3.5-35B-A3B-4bit",
+      "type": "model",
+      "baseline": "140 tok/s",
+      "dflash": "242 tok/s",
+      "speedup": "1.74x"
+    },
+    {
+      "id": "llama3_1_8b",
+      "label": "Llama-3.1-8B",
+      "type": "model"
+    },
+    {
+      "id": "kimi_k2_5",
+      "label": "Kimi-K2.5",
+      "type": "model"
+    },
+    {
+      "id": "gpt_oss_20b",
+      "label": "GPT-OSS-20B",
+      "type": "model"
+    },
+    {
+      "id": "dflash_cli",
+      "label": "dflash CLI",
+      "type": "tool",
+      "description": "Generate text with DFlash"
+    },
+    {
+      "id": "dflash_serve",
+      "label": "dflash-serve",
+      "type": "tool",
+      "description": "OpenAI-compatible server"
+    },
+    {
+      "id": "dflash_benchmark",
+      "label": "dflash-benchmark",
+      "type": "tool",
+      "description": "Performance testing"
+    },
+    {
+      "id": "ddtree",
+      "label": "DDTree-MLX",
+      "type": "related_work",
+      "description": "Tree-based speculative decoding, 10-15% faster"
+    },
+    {
+      "id": "vllm",
+      "label": "vLLM",
+      "type": "related_work",
+      "description": "CUDA serving stack"
+    },
+    {
+      "id": "sglang",
+      "label": "SGLang",
+      "type": "related_work",
+      "description": "Serving framework"
+    },
+    {
+      "id": "chen_jian",
+      "label": "Jian Chen",
+      "type": "author"
+    },
+    {
+      "id": "z_lab",
+      "label": "Z-Lab",
+      "type": "organization",
+      "description": "Official DFlash implementation"
+    },
+    {
+      "id": "bstnxbt",
+      "label": "bstnxbt",
+      "type": "author",
+      "description": "MLX port author"
+    }
+  ],
+  "edges": [
+    {
+      "source": "dflash",
+      "target": "speculative_decoding",
+      "type": "uses"
+    },
+    {
+      "source": "dflash",
+      "target": "block_diffusion",
+      "type": "core_technique"
+    },
+    {
+      "source": "speculative_decoding",
+      "target": "draft_model",
+      "type": "requires"
+    },
+    {
+      "source": "speculative_decoding",
+      "target": "target_model",
+      "type": "requires"
+    },
+    {
+      "source": "block_diffusion",
+      "target": "draft_model",
+      "type": "runs_on"
+    },
+    {
+      "source": "draft_model",
+      "target": "verification",
+      "type": "proposes_to"
+    },
+    {
+      "source": "target_model",
+      "target": "verification",
+      "type": "verifies"
+    },
+    {
+      "source": "verification",
+      "target": "acceptance",
+      "type": "measures"
+    },
+    {
+      "source": "dflash",
+      "target": "speedup",
+      "type": "achieves"
+    },
+    {
+      "source": "dflash",
+      "target": "lossless",
+      "type": "property"
+    },
+    {
+      "source": "mlx_port",
+      "target": "dflash",
+      "type": "implements"
+    },
+    {
+      "source": "mlx_port",
+      "target": "mlx",
+      "type": "built_on"
+    },
+    {
+      "source": "mlx_port",
+      "target": "tape_replay",
+      "type": "uses"
+    },
+    {
+      "source": "mlx_port",
+      "target": "jit_sdpa",
+      "type": "uses"
+    },
+    {
+      "source": "mlx_port",
+      "target": "numerical_coherence",
+      "type": "uses"
+    },
+    {
+      "source": "dflash_cli",
+      "target": "mlx_port",
+      "type": "tool_for"
+    },
+    {
+      "source": "dflash_serve",
+      "target": "mlx_port",
+      "type": "tool_for"
+    },
+    {
+      "source": "dflash_benchmark",
+      "target": "mlx_port",
+      "type": "tool_for"
+    },
+    {
+      "source": "qwen3_5_4b",
+      "target": "dflash",
+      "type": "tested_on"
+    },
+    {
+      "source": "qwen3_5_9b",
+      "target": "dflash",
+      "type": "tested_on"
+    },
+    {
+      "source": "qwen3_5_27b",
+      "target": "dflash",
+      "type": "tested_on"
+    },
+    {
+      "source": "qwen3_5_35b",
+      "target": "dflash",
+      "type": "tested_on"
+    },
+    {
+      "source": "ddtree",
+      "target": "dflash",
+      "type": "extends"
+    },
+    {
+      "source": "z_lab",
+      "target": "dflash",
+      "type": "developed"
+    },
+    {
+      "source": "bstnxbt",
+      "target": "mlx_port",
+      "type": "developed"
+    }
+  ],
+  "metadata": {
+    "title": "DFlash: Block Diffusion for Flash Speculative Decoding",
+    "arxiv": "2602.06036",
+    "date": "2026-04-17",
+    "total_nodes": 30,
+    "total_edges": 25
+  }
+}
